@@ -24,6 +24,10 @@ router.get("/competitions", async (req, res): Promise<void> => {
     if (query.data.industry) conditions.push(eq(competitionsTable.industry, query.data.industry as any));
     if (query.data.status) conditions.push(eq(competitionsTable.status, query.data.status as any));
   }
+  const recruiterId = req.query.recruiterId ? Number(req.query.recruiterId) : undefined;
+  if (recruiterId && !isNaN(recruiterId)) {
+    conditions.push(eq(competitionsTable.recruiterId, recruiterId));
+  }
   const competitions = conditions.length > 0
     ? await db.select().from(competitionsTable).where(and(...conditions)).orderBy(competitionsTable.createdAt)
     : await db.select().from(competitionsTable).orderBy(competitionsTable.createdAt);
