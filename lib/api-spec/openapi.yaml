@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Hackathon Competition Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User management
+  - name: competitions
+    description: Competition management
+  - name: submissions
+    description: Submission management
+  - name: teams
+    description: Team management
+  - name: evaluations
+    description: Evaluation and scoring
+  - name: dashboard
+    description: Dashboard and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,503 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # --- Users ---
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [recruiter, applicant, admin]
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{userId}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # --- Competitions ---
+  /competitions:
+    get:
+      operationId: listCompetitions
+      tags: [competitions]
+      summary: List all competitions
+      parameters:
+        - name: industry
+          in: query
+          schema:
+            type: string
+            enum: [medical, electrical, civil, software, finance]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, active, closed, archived]
+      responses:
+        "200":
+          description: List of competitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Competition"
+    post:
+      operationId: createCompetition
+      tags: [competitions]
+      summary: Create a new competition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompetitionBody"
+      responses:
+        "201":
+          description: Created competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+
+  /competitions/{competitionId}:
+    get:
+      operationId: getCompetition
+      tags: [competitions]
+      summary: Get a competition by ID
+      parameters:
+        - name: competitionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCompetition
+      tags: [competitions]
+      summary: Update a competition
+      parameters:
+        - name: competitionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCompetitionBody"
+      responses:
+        "200":
+          description: Updated competition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Competition"
+    delete:
+      operationId: deleteCompetition
+      tags: [competitions]
+      summary: Delete a competition
+      parameters:
+        - name: competitionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /competitions/{competitionId}/leaderboard:
+    get:
+      operationId: getCompetitionLeaderboard
+      tags: [competitions]
+      summary: Get leaderboard for a competition
+      parameters:
+        - name: competitionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  # --- Teams ---
+  /teams:
+    get:
+      operationId: listTeams
+      tags: [teams]
+      summary: List all teams
+      parameters:
+        - name: competitionId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Team"
+    post:
+      operationId: createTeam
+      tags: [teams]
+      summary: Create a new team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeamBody"
+      responses:
+        "201":
+          description: Created team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+
+  /teams/{teamId}:
+    get:
+      operationId: getTeam
+      tags: [teams]
+      summary: Get a team by ID
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTeam
+      tags: [teams]
+      summary: Update a team
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTeamBody"
+      responses:
+        "200":
+          description: Updated team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+
+  # --- Submissions ---
+  /submissions:
+    get:
+      operationId: listSubmissions
+      tags: [submissions]
+      summary: List submissions
+      parameters:
+        - name: competitionId
+          in: query
+          schema:
+            type: integer
+        - name: teamId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, running, passed, failed, error]
+      responses:
+        "200":
+          description: List of submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Submission"
+    post:
+      operationId: createSubmission
+      tags: [submissions]
+      summary: Submit a solution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubmissionBody"
+      responses:
+        "201":
+          description: Created submission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  /submissions/{submissionId}:
+    get:
+      operationId: getSubmission
+      tags: [submissions]
+      summary: Get a submission by ID
+      parameters:
+        - name: submissionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Submission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+        "404":
+          description: Not found
+
+  /submissions/{submissionId}/evaluate:
+    post:
+      operationId: evaluateSubmission
+      tags: [submissions, evaluations]
+      summary: Trigger evaluation for a submission
+      parameters:
+        - name: submissionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Evaluation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationResult"
+
+  # --- Evaluations (peer reviews) ---
+  /evaluations:
+    get:
+      operationId: listEvaluations
+      tags: [evaluations]
+      summary: List evaluations/peer reviews
+      parameters:
+        - name: submissionId
+          in: query
+          schema:
+            type: integer
+        - name: reviewerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of evaluations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Evaluation"
+    post:
+      operationId: createEvaluation
+      tags: [evaluations]
+      summary: Create a peer review/evaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEvaluationBody"
+      responses:
+        "201":
+          description: Created evaluation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Evaluation"
+
+  /evaluations/{evaluationId}:
+    get:
+      operationId: getEvaluation
+      tags: [evaluations]
+      summary: Get an evaluation by ID
+      parameters:
+        - name: evaluationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Evaluation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Evaluation"
+        "404":
+          description: Not found
+
+  # --- Dashboard / Analytics (wow endpoints) ---
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get platform-wide dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/competitions/summary:
+    get:
+      operationId: getCompetitionsSummary
+      tags: [dashboard]
+      summary: Get summary of competitions by industry and status
+      responses:
+        "200":
+          description: Competitions summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CompetitionSummaryItem"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent platform activity
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/top-teams:
+    get:
+      operationId: getTopTeams
+      tags: [dashboard]
+      summary: Get top performing teams across all competitions
+      responses:
+        "200":
+          description: Top teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopTeamItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +543,541 @@ components:
       required:
         - status
 
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [recruiter, applicant, admin]
+        company:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - role
+        - skills
+        - createdAt
+
+    CreateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [recruiter, applicant, admin]
+        company:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - email
+        - role
+        - skills
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        company:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
+
+    Competition:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        industry:
+          type: string
+          enum: [medical, electrical, civil, software, finance]
+        status:
+          type: string
+          enum: [draft, active, closed, archived]
+        problemStatement:
+          type: string
+        templateRepo:
+          type: string
+          nullable: true
+        weightTechnical:
+          type: number
+          description: Weight for technical score (0-1)
+        weightIntangible:
+          type: number
+          description: Weight for intangible score (0-1)
+        weightCompliance:
+          type: number
+          description: Weight for industry compliance score (0-1)
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        recruiterId:
+          type: integer
+        maxTeamSize:
+          type: integer
+        prizeDescription:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - industry
+        - status
+        - problemStatement
+        - weightTechnical
+        - weightIntangible
+        - weightCompliance
+        - startDate
+        - endDate
+        - recruiterId
+        - maxTeamSize
+        - createdAt
+
+    CreateCompetitionBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        industry:
+          type: string
+          enum: [medical, electrical, civil, software, finance]
+        problemStatement:
+          type: string
+        templateRepo:
+          type: string
+          nullable: true
+        weightTechnical:
+          type: number
+        weightIntangible:
+          type: number
+        weightCompliance:
+          type: number
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        recruiterId:
+          type: integer
+        maxTeamSize:
+          type: integer
+        prizeDescription:
+          type: string
+          nullable: true
+      required:
+        - title
+        - description
+        - industry
+        - problemStatement
+        - weightTechnical
+        - weightIntangible
+        - weightCompliance
+        - startDate
+        - endDate
+        - recruiterId
+        - maxTeamSize
+
+    UpdateCompetitionBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [draft, active, closed, archived]
+        problemStatement:
+          type: string
+        weightTechnical:
+          type: number
+        weightIntangible:
+          type: number
+        weightCompliance:
+          type: number
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        maxTeamSize:
+          type: integer
+        prizeDescription:
+          type: string
+          nullable: true
+
+    Team:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        competitionId:
+          type: integer
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        totalScore:
+          type: number
+          nullable: true
+        rank:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - competitionId
+        - members
+        - createdAt
+
+    CreateTeamBody:
+      type: object
+      properties:
+        name:
+          type: string
+        competitionId:
+          type: integer
+        memberIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - name
+        - competitionId
+        - memberIds
+
+    UpdateTeamBody:
+      type: object
+      properties:
+        name:
+          type: string
+        memberIds:
+          type: array
+          items:
+            type: integer
+
+    Submission:
+      type: object
+      properties:
+        id:
+          type: integer
+        teamId:
+          type: integer
+        competitionId:
+          type: integer
+        repoUrl:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, running, passed, failed, error]
+        technicalScore:
+          type: number
+          nullable: true
+        intangibleScore:
+          type: number
+          nullable: true
+        complianceScore:
+          type: number
+          nullable: true
+        totalScore:
+          type: number
+          nullable: true
+        evaluationLog:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+        evaluatedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - teamId
+        - competitionId
+        - repoUrl
+        - status
+        - submittedAt
+
+    CreateSubmissionBody:
+      type: object
+      properties:
+        teamId:
+          type: integer
+        competitionId:
+          type: integer
+        repoUrl:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - teamId
+        - competitionId
+        - repoUrl
+
+    EvaluationResult:
+      type: object
+      properties:
+        submissionId:
+          type: integer
+        technicalScore:
+          type: number
+        intangibleScore:
+          type: number
+        complianceScore:
+          type: number
+        totalScore:
+          type: number
+        log:
+          type: string
+        status:
+          type: string
+          enum: [passed, failed, error]
+      required:
+        - submissionId
+        - technicalScore
+        - intangibleScore
+        - complianceScore
+        - totalScore
+        - log
+        - status
+
+    Evaluation:
+      type: object
+      properties:
+        id:
+          type: integer
+        submissionId:
+          type: integer
+        reviewerId:
+          type: integer
+        technicalScore:
+          type: number
+        intangibleScore:
+          type: number
+        complianceScore:
+          type: number
+        comments:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - submissionId
+        - reviewerId
+        - technicalScore
+        - intangibleScore
+        - complianceScore
+        - createdAt
+
+    CreateEvaluationBody:
+      type: object
+      properties:
+        submissionId:
+          type: integer
+        reviewerId:
+          type: integer
+        technicalScore:
+          type: number
+        intangibleScore:
+          type: number
+        complianceScore:
+          type: number
+        comments:
+          type: string
+          nullable: true
+      required:
+        - submissionId
+        - reviewerId
+        - technicalScore
+        - intangibleScore
+        - complianceScore
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        teamId:
+          type: integer
+        teamName:
+          type: string
+        totalScore:
+          type: number
+        technicalScore:
+          type: number
+        intangibleScore:
+          type: number
+        complianceScore:
+          type: number
+        submissionCount:
+          type: integer
+        lastSubmittedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - rank
+        - teamId
+        - teamName
+        - totalScore
+        - technicalScore
+        - intangibleScore
+        - complianceScore
+        - submissionCount
+
+    DashboardStats:
+      type: object
+      properties:
+        totalCompetitions:
+          type: integer
+        activeCompetitions:
+          type: integer
+        totalApplicants:
+          type: integer
+        totalTeams:
+          type: integer
+        totalSubmissions:
+          type: integer
+        pendingEvaluations:
+          type: integer
+        avgScore:
+          type: number
+      required:
+        - totalCompetitions
+        - activeCompetitions
+        - totalApplicants
+        - totalTeams
+        - totalSubmissions
+        - pendingEvaluations
+        - avgScore
+
+    CompetitionSummaryItem:
+      type: object
+      properties:
+        industry:
+          type: string
+        status:
+          type: string
+        count:
+          type: integer
+        totalSubmissions:
+          type: integer
+        avgScore:
+          type: number
+          nullable: true
+      required:
+        - industry
+        - status
+        - count
+        - totalSubmissions
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [submission, evaluation, competition_created, team_formed]
+        description:
+          type: string
+        entityId:
+          type: integer
+        entityType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - description
+        - entityId
+        - entityType
+        - occurredAt
+
+    TopTeamItem:
+      type: object
+      properties:
+        teamId:
+          type: integer
+        teamName:
+          type: string
+        competitionTitle:
+          type: string
+        industry:
+          type: string
+        totalScore:
+          type: number
+        rank:
+          type: integer
+      required:
+        - teamId
+        - teamName
+        - competitionTitle
+        - industry
+        - totalScore
+        - rank
