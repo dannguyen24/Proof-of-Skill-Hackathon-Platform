@@ -1,9 +1,29 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 import { eq } from "drizzle-orm";
 import { db, usersTable } from "@workspace/db";
 
 const router: IRouter = Router();
+
+interface TokenSession {
+  userId: number;
+  userRole: string;
+}
+
+const tokenStore = new Map<string, TokenSession>();
+
+function generateToken(): string {
+  return randomBytes(32).toString("hex");
+}
+
+function getTokenFromRequest(req: import("express").Request): string | null {
+  const auth = req.headers.authorization;
+  if (auth?.startsWith("Bearer ")) {
+    return auth.slice(7);
+  }
+  return null;
+}
 
 router.post("/auth/signup", async (req, res): Promise<void> => {
   const { name, email, password, role, company, bio, skills } = req.body;
@@ -31,11 +51,11 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
     skills: Array.isArray(skills) ? skills : [],
   }).returning();
 
-  req.session.userId = user.id;
-  req.session.userRole = user.role;
+  const token = generateToken();
+  tokenStore.set(token, { userId: user.id, userRole: user.role });
 
   const { passwordHash: _, ...safeUser } = user;
-  res.status(201).json({ user: safeUser });
+  res.status(201).json({ user: safeUser, token });
 });
 
 router.post("/auth/signin", async (req, res): Promise<void> => {
@@ -50,7 +70,7 @@ router.post("/auth/signin", async (req, res): Promise<void> => {
     return;
   }
   if (!user.passwordHash) {
-    res.status(401).json({ error: "Account has no password set. Use demo sign-in." });
+    res.status(401).json({ error: "Account has no password set. Please register a new account." });
     return;
   }
   const valid = await bcrypt.compare(password, user.passwordHash);
@@ -58,27 +78,36 @@ router.post("/auth/signin", async (req, res): Promise<void> => {
     res.status(401).json({ error: "Invalid email or password" });
     return;
   }
-  req.session.userId = user.id;
-  req.session.userRole = user.role;
+
+  const token = generateToken();
+  tokenStore.set(token, { userId: user.id, userRole: user.role });
 
   const { passwordHash: _, ...safeUser } = user;
-  res.json({ user: safeUser });
+  res.json({ user: safeUser, token });
 });
 
 router.post("/auth/signout", (req, res): void => {
-  req.session.destroy(() => {
-    res.json({ ok: true });
-  });
+  const token = getTokenFromRequest(req);
+  if (token) {
+    tokenStore.delete(token);
+  }
+  res.json({ ok: true });
 });
 
 router.get("/auth/me", async (req, res): Promise<void> => {
-  if (!req.session?.userId) {
+  const token = getTokenFromRequest(req);
+  if (!token) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.session.userId));
+  const session = tokenStore.get(token);
+  if (!session) {
+    res.status(401).json({ error: "Invalid or expired session" });
+    return;
+  }
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, session.userId));
   if (!user) {
-    req.session.destroy(() => {});
+    tokenStore.delete(token);
     res.status(401).json({ error: "User not found" });
     return;
   }

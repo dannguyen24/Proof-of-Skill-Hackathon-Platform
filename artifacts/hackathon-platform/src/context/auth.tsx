@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 
 export interface AuthUser {
   id: number;
@@ -32,12 +33,42 @@ export interface SignUpData {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const API_BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") + "/api";
+const TOKEN_KEY = "nexus_auth_token";
+
+// Initialize the API client's auth token getter from localStorage on module load
+const _initialToken = localStorage.getItem(TOKEN_KEY);
+if (_initialToken) {
+  setAuthTokenGetter(() => localStorage.getItem(TOKEN_KEY));
+}
+
+function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function setToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+  setAuthTokenGetter(() => token);
+}
+
+function clearToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  setAuthTokenGetter(null);
+}
 
 async function apiFetch(path: string, options?: RequestInit) {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
   const res = await fetch(`${API_BASE}${path}`, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers: {
+      ...headers,
+      ...(options?.headers as Record<string, string> | undefined),
+    },
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Request failed");
@@ -49,10 +80,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const refresh = async () => {
+    const token = getToken();
+    if (!token) {
+      setUser(null);
+      setIsLoading(false);
+      return;
+    }
     try {
       const data = await apiFetch("/auth/me");
       setUser(data);
     } catch {
+      clearToken();
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -68,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
+    setToken(data.token);
     setUser(data.user);
   };
 
@@ -76,11 +115,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: "POST",
       body: JSON.stringify(formData),
     });
+    setToken(data.token);
     setUser(data.user);
   };
 
   const signOut = async () => {
-    await apiFetch("/auth/signout", { method: "POST" });
+    try {
+      await apiFetch("/auth/signout", { method: "POST" });
+    } catch {
+    }
+    clearToken();
     setUser(null);
   };
 
