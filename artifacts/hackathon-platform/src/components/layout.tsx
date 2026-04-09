@@ -14,7 +14,7 @@ import {
   LogOut,
   Rocket,
   Globe,
-  User,
+  Hammer,
 } from "lucide-react";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -45,24 +45,26 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen overflow-hidden bg-background text-foreground">
       {/* Sidebar */}
-      <aside className="w-64 border-r border-border bg-card flex flex-col">
+      <aside className="w-64 border-r border-border bg-sidebar flex flex-col">
         <div className="h-16 flex items-center px-6 border-b border-border">
-          <div className="flex items-center gap-2 text-primary font-mono font-bold tracking-tight">
-            <BarChart className="h-5 w-5" />
-            <span>NEXUS PLATFORM</span>
+          <div className="flex items-center gap-2.5 text-primary font-bold text-lg tracking-tight">
+            <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
+              <Hammer className="h-4 w-4 text-white" />
+            </div>
+            BuildProof
           </div>
         </div>
 
         {/* Role Chip */}
         {user && (
           <div className="px-4 pt-3 pb-1">
-            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-mono font-semibold border ${
+            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
               user.role === "recruiter"
-                ? "border-blue-400/30 text-blue-400 bg-blue-400/5"
-                : "border-emerald-400/30 text-emerald-400 bg-emerald-400/5"
+                ? "border-indigo-200 text-indigo-700 bg-indigo-50"
+                : "border-violet-200 text-violet-700 bg-violet-50"
             }`}>
               {user.role === "recruiter" ? <Building2 className="h-3 w-3" /> : <Rocket className="h-3 w-3" />}
-              {user.role.toUpperCase()}
+              {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
             </div>
           </div>
         )}
@@ -75,7 +77,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       active
                         ? "bg-primary/10 text-primary"
                         : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -93,19 +95,21 @@ export function Layout({ children }: { children: ReactNode }) {
         {/* User Footer */}
         <div className="p-4 border-t border-border">
           <div className="flex items-center gap-3">
-            <div className={`h-8 w-8 rounded-sm flex items-center justify-center font-mono text-xs font-bold border ${
-              user?.role === "recruiter" ? "bg-blue-400/10 border-blue-400/20 text-blue-400" : "bg-emerald-400/10 border-emerald-400/20 text-emerald-400"
+            <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold border ${
+              user?.role === "recruiter"
+                ? "bg-indigo-50 border-indigo-200 text-indigo-700"
+                : "bg-violet-50 border-violet-200 text-violet-700"
             }`}>
               {initials}
             </div>
             <div className="flex-1 min-w-0 text-xs">
-              <p className="font-medium truncate">{user?.name ?? "Guest"}</p>
-              <p className="text-muted-foreground font-mono truncate">{user?.email ?? ""}</p>
+              <p className="font-semibold truncate">{user?.name ?? "Guest"}</p>
+              <p className="text-muted-foreground truncate">{user?.email ?? ""}</p>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-red-400 shrink-0"
+              className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0"
               onClick={() => signOut()}
               title="Sign out"
             >
@@ -116,8 +120,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-hidden flex flex-col relative">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent z-10"></div>
+      <main className="flex-1 overflow-hidden flex flex-col relative bg-background">
         <div className="flex-1 overflow-y-auto p-6 md:p-8">
           {children}
         </div>

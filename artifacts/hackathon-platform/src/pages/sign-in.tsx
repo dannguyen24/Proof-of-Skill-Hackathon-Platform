@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { BarChart, AlertCircle } from "lucide-react";
+import { Hammer, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
 
 const formSchema = z.object({
@@ -43,24 +43,26 @@ export default function SignIn() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="flex items-center justify-center gap-2 text-primary font-mono font-bold text-2xl mb-2">
-            <BarChart className="h-7 w-7" />
-            NEXUS PLATFORM
+          <div className="flex items-center justify-center gap-2.5 mb-3">
+            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/25">
+              <Hammer className="h-5 w-5 text-white" />
+            </div>
+            <span className="text-2xl font-bold text-foreground tracking-tight">BuildProof</span>
           </div>
-          <p className="text-muted-foreground text-sm font-mono">SECURE ACCESS TERMINAL</p>
+          <p className="text-muted-foreground text-sm">Prove your skills through real challenges</p>
         </div>
 
-        <Card className="border-border/50 bg-card/80 backdrop-blur">
+        <Card className="border-border shadow-sm">
           <CardHeader>
-            <CardTitle>Sign In</CardTitle>
-            <CardDescription>Access your dashboard</CardDescription>
+            <CardTitle className="text-lg">Welcome back</CardTitle>
+            <CardDescription>Sign in to your account to continue</CardDescription>
           </CardHeader>
           <CardContent>
             {error && (
-              <div className="flex items-center gap-2 p-3 mb-4 rounded-md bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div className="flex items-center gap-2 p-3 mb-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 {error}
               </div>
@@ -88,8 +90,8 @@ export default function SignIn() {
             </Form>
             <p className="text-center text-sm text-muted-foreground mt-4">
               No account?{" "}
-              <Link href="/sign-up" className="text-primary hover:underline">
-                Create one
+              <Link href="/sign-up" className="text-primary font-medium hover:underline">
+                Create one free
               </Link>
             </p>
           </CardContent>

@@ -47,7 +47,7 @@ function ProtectedRouter() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground font-mono text-sm animate-pulse">AUTHENTICATING...</div>
+        <div className="text-muted-foreground text-sm animate-pulse">Loading BuildProof...</div>
       </div>
     );
   }
@@ -94,7 +94,7 @@ function ProtectedRouter() {
 
 function App() {
   useEffect(() => {
-    document.documentElement.classList.add("dark");
+    document.documentElement.classList.remove("dark");
   }, []);
 
   return (

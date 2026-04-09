@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -67,103 +67,111 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Base Light Mode - Not really used as we'll force dark */
+/* BuildProof — Bright, modern, clean */
 :root {
-  --background: 220 14% 96%;
-  --foreground: 220 20% 10%;
-  --border: 220 13% 91%;
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --border: 220 13% 90%;
+
   --card: 0 0% 100%;
-  --card-foreground: 220 20% 10%;
-  --card-border: 220 13% 91%;
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 220 20% 10%;
-  --sidebar-border: 220 13% 91%;
-  --sidebar-primary: 220 90% 50%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 220 13% 90%;
+
+  --sidebar: 220 20% 97%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 220 13% 90%;
+  --sidebar-primary: 250 84% 54%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 14% 96%;
-  --sidebar-accent-foreground: 220 20% 10%;
-  --sidebar-ring: 220 90% 50%;
+  --sidebar-accent: 220 14% 93%;
+  --sidebar-accent-foreground: 222 47% 11%;
+  --sidebar-ring: 250 84% 54%;
+
   --popover: 0 0% 100%;
-  --popover-foreground: 220 20% 10%;
-  --popover-border: 220 13% 91%;
-  --primary: 220 90% 50%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 220 13% 90%;
+
+  --primary: 250 84% 54%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 220 14% 96%;
-  --secondary-foreground: 220 20% 10%;
+
+  --secondary: 220 14% 95%;
+  --secondary-foreground: 222 47% 11%;
+
   --muted: 220 14% 96%;
-  --muted-foreground: 220 10% 40%;
-  --accent: 220 14% 96%;
-  --accent-foreground: 220 20% 10%;
+  --muted-foreground: 220 9% 46%;
+
+  --accent: 250 100% 97%;
+  --accent-foreground: 250 84% 40%;
+
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
+
   --input: 220 13% 91%;
-  --ring: 220 90% 50%;
-  --chart-1: 220 90% 50%;
-  --chart-2: 180 90% 40%;
-  --chart-3: 140 90% 40%;
-  --chart-4: 280 90% 60%;
-  --chart-5: 20 90% 60%;
-  
-  --radius: 0.25rem;
-  --app-font-sans: 'Geist', sans-serif;
+  --ring: 250 84% 54%;
+
+  --chart-1: 250 84% 54%;
+  --chart-2: 180 80% 42%;
+  --chart-3: 140 60% 45%;
+  --chart-4: 320 75% 55%;
+  --chart-5: 20 90% 55%;
+
+  --radius: 0.5rem;
+  --app-font-sans: 'Inter', sans-serif;
   --app-font-mono: 'JetBrains Mono', monospace;
-  
+
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-1: rgba(0, 0, 0, .03);
+  --elevate-2: rgba(0, 0, 0, .06);
 }
 
 .dark {
-  /* War Room Theme - Deep navy, slate, precision */
-  --background: 224 35% 8%;
+  --background: 224 30% 9%;
   --foreground: 210 20% 98%;
-  --border: 220 30% 16%;
-  
-  --card: 222 30% 10%;
+  --border: 220 25% 17%;
+
+  --card: 222 28% 11%;
   --card-foreground: 210 20% 98%;
-  --card-border: 220 30% 16%;
-  
-  --sidebar: 224 35% 8%;
+  --card-border: 220 25% 17%;
+
+  --sidebar: 224 30% 9%;
   --sidebar-foreground: 210 20% 98%;
-  --sidebar-border: 220 30% 16%;
-  --sidebar-primary: 210 100% 60%;
+  --sidebar-border: 220 25% 17%;
+  --sidebar-primary: 250 84% 65%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 30% 16%;
+  --sidebar-accent: 220 25% 16%;
   --sidebar-accent-foreground: 210 20% 98%;
-  --sidebar-ring: 210 100% 60%;
-  
-  --popover: 222 30% 10%;
+  --sidebar-ring: 250 84% 65%;
+
+  --popover: 222 28% 11%;
   --popover-foreground: 210 20% 98%;
-  --popover-border: 220 30% 16%;
-  
-  /* Primary - electric blue for high contrast precision */
-  --primary: 210 100% 50%;
+  --popover-border: 220 25% 17%;
+
+  --primary: 250 84% 65%;
   --primary-foreground: 0 0% 100%;
-  
-  --secondary: 220 30% 16%;
+
+  --secondary: 220 25% 16%;
   --secondary-foreground: 210 20% 98%;
-  
-  --muted: 220 30% 12%;
-  --muted-foreground: 215 15% 65%;
-  
-  --accent: 220 30% 16%;
+
+  --muted: 220 25% 13%;
+  --muted-foreground: 215 15% 55%;
+
+  --accent: 220 25% 16%;
   --accent-foreground: 210 20% 98%;
-  
+
   --destructive: 0 80% 55%;
   --destructive-foreground: 0 0% 100%;
-  
-  --input: 220 30% 16%;
-  --ring: 210 100% 60%;
-  
-  --chart-1: 210 100% 60%;
+
+  --input: 220 25% 16%;
+  --ring: 250 84% 65%;
+
+  --chart-1: 250 84% 65%;
   --chart-2: 170 90% 50%;
   --chart-3: 130 80% 50%;
   --chart-4: 270 80% 60%;
   --chart-5: 30 90% 60%;
 
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-1: rgba(255, 255, 255, .04);
+  --elevate-2: rgba(255, 255, 255, .08);
 }
 
 @layer base {

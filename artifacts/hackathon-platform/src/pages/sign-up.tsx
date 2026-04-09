@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { BarChart, AlertCircle, Building2, UserSquare, X } from "lucide-react";
+import { Hammer, AlertCircle, Building2, UserSquare, X } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name required"),
@@ -71,24 +71,26 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 flex items-center justify-center p-4">
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center">
-          <div className="flex items-center justify-center gap-2 text-primary font-mono font-bold text-2xl mb-2">
-            <BarChart className="h-7 w-7" />
-            NEXUS PLATFORM
+          <div className="flex items-center justify-center gap-2.5 mb-3">
+            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/25">
+              <Hammer className="h-5 w-5 text-white" />
+            </div>
+            <span className="text-2xl font-bold text-foreground tracking-tight">BuildProof</span>
           </div>
-          <p className="text-muted-foreground text-sm font-mono">REGISTER NEW OPERATIVE</p>
+          <p className="text-muted-foreground text-sm">Join builders from top companies</p>
         </div>
 
-        <Card className="border-border/50 bg-card/80 backdrop-blur">
+        <Card className="border-border shadow-sm">
           <CardHeader>
-            <CardTitle>Create Account</CardTitle>
-            <CardDescription>Choose your role and join the platform</CardDescription>
+            <CardTitle className="text-lg">Create your account</CardTitle>
+            <CardDescription>Choose your role and get started</CardDescription>
           </CardHeader>
           <CardContent>
             {error && (
-              <div className="flex items-center gap-2 p-3 mb-4 rounded-md bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div className="flex items-center gap-2 p-3 mb-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 {error}
               </div>
@@ -108,10 +110,10 @@ export default function SignUp() {
                           key={value}
                           type="button"
                           onClick={() => field.onChange(value)}
-                          className={`flex flex-col items-center gap-2 p-4 rounded-md border-2 transition-all ${
+                          className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                             field.value === value
-                              ? "border-primary bg-primary/10"
-                              : "border-border/50 bg-secondary/30 hover:border-border"
+                              ? "border-primary bg-primary/5"
+                              : "border-border bg-secondary/30 hover:border-primary/30"
                           }`}
                           data-testid={`role-${value}`}
                         >
@@ -181,7 +183,7 @@ export default function SignUp() {
                           {skills.map((s) => (
                             <Badge key={s} variant="secondary" className="gap-1 pr-1">
                               {s}
-                              <button type="button" onClick={() => setSkills(skills.filter(x => x !== s))} className="hover:text-red-400">
+                              <button type="button" onClick={() => setSkills(skills.filter(x => x !== s))} className="hover:text-destructive">
                                 <X className="h-3 w-3" />
                               </button>
                             </Badge>
@@ -199,7 +201,7 @@ export default function SignUp() {
             </Form>
             <p className="text-center text-sm text-muted-foreground mt-4">
               Already have an account?{" "}
-              <Link href="/sign-in" className="text-primary hover:underline">Sign in</Link>
+              <Link href="/sign-in" className="text-primary font-medium hover:underline">Sign in</Link>
             </p>
           </CardContent>
         </Card>
